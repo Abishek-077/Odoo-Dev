@@ -3,6 +3,15 @@
 .vscode/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets / local API configuration
+.env
+.env.*
+!.env.example
+api/.env
 
 # Local Odoo runtime data
 .odoo-data/

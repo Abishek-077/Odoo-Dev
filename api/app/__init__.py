@@ -1,0 +1,1 @@
+"""Clinic FastAPI service."""

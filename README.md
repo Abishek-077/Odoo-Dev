@@ -6,16 +6,42 @@ Local Odoo 19 development workspace for custom addons.
 
 `custom_addons/clinic_visit_manager`
 
-This addon adds a simple Clinic Visit Manager with:
+This addon adds a Clinic Visit Manager with:
 
 - Clinic visit model
 - Visit list and form views
 - Clinic and Visits menus
-- Confirm and Mark Done workflow buttons
-- Basic JSON-RPC controller endpoint
+- Draft -> Confirmed -> Done workflow
+- Odoo-level validation for visit state transitions and non-negative fees
+- Basic legacy JSON-RPC controller endpoint
 - Access rights for internal users
 
-## Local Setup
+## Production FastAPI Layer
+
+A separate production-oriented API façade lives in `api/`. It uses Odoo 19's JSON-2 API and keeps Odoo as the system of record. FastAPI never writes Odoo PostgreSQL tables directly.
+
+```text
+Client -> Nginx/API Gateway -> FastAPI -> Service -> Odoo JSON-2 -> Odoo ORM -> PostgreSQL
+```
+
+Included API capabilities:
+
+- `/api/v1` versioning
+- short-lived JWT machine authentication
+- scope-based authorization
+- paginated/filterable clinic visit endpoints
+- explicit workflow actions instead of direct state mutation
+- structured JSON logging and request/correlation IDs
+- standardized error responses
+- liveness/readiness endpoints
+- Prometheus metrics
+- Odoo timeouts and bounded retries for safe reads only
+- Docker and Nginx configuration
+- CI and automated tests
+
+See [`api/README.md`](api/README.md) for full setup instructions.
+
+## Local Odoo Setup
 
 This project is configured for local Windows development without Docker.
 
@@ -57,6 +83,8 @@ Email: admin
 Password: admin
 ```
 
+The credentials above are local-development defaults only. Do not use them for a shared or production deployment.
+
 ## Upgrade The Custom Module
 
 After changing Python, XML, or CSV files in the addon:
@@ -69,5 +97,5 @@ run-odoo.cmd -d clinic_dev
 ## Notes
 
 - The full upstream Odoo source checkout is intentionally ignored by Git.
-- Local virtual environments, PostgreSQL data, Odoo filestore data, logs, and temp files are ignored.
+- Local virtual environments, PostgreSQL data, Odoo filestore data, logs, API `.env` files, and temp files are ignored.
 - Add custom Odoo modules under `custom_addons/`.
